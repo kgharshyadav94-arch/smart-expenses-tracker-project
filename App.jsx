@@ -22,8 +22,8 @@ export default function App() {
     const item = {
       id: Date.now(),
       amount: Number(amount),
-      category,
-      date,
+      category: category,
+      date: date,
       note: note || "-"
     };
     setExpenses([item, ...expenses]);
@@ -41,14 +41,13 @@ export default function App() {
   const travelTotal = expenses.filter((x) => x.category === "Travel").reduce((a, b) => a + b.amount, 0);
   const billsTotal = expenses.filter((x) => x.category === "Bills").reduce((a, b) => a + b.amount, 0);
   const otherTotal = expenses.filter((x) => x.category === "Others").reduce((a, b) => a + b.amount, 0);
-  const maxVal = Math.max(foodTotal, travelTotal, billsTotal, otherTotal, 1);
 
   return (
     <div style={{ maxWidth: "800px", margin: "20px auto", padding: "20px", fontFamily: "Arial" }}>
       <h1 style={{ textAlign: "center" }}>Smart Expense Tracker</h1>
 
-      <div style={{ background: "#0284c7", color: "#fff", padding: "15px", borderRadius: "8px", marginBottom: "20px", textAlign: "center" }}>
-        <h2>Total Spending ({filter}): ₹{total}</h2>
+      <div style={{ background: "#0284c7", color: "white", padding: "15px", borderRadius: "8px", marginBottom: "20px", textAlign: "center" }}>
+        <h2>Total Spending ({filter}): Rs. {total}</h2>
       </div>
 
       <form onSubmit={addExpense} style={{ background: "#f1f5f9", padding: "15px", borderRadius: "8px", marginBottom: "20px" }}>
@@ -61,16 +60,24 @@ export default function App() {
         </select>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required style={{ padding: "8px", marginRight: "10px" }} />
         <input type="text" placeholder="Note" value={note} onChange={(e) => setNote(e.target.value)} style={{ padding: "8px", marginRight: "10px" }} />
-        <button type="submit" style={{ padding: "8px 16px", background: "#16a34a", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}>Add</button>
+        <button type="submit" style={{ padding: "8px 16px", background: "#16a34a", color: "white", border: "none", borderRadius: "4px" }}>Add</button>
       </form>
 
       <div style={{ border: "1px solid #cbd5e1", padding: "15px", borderRadius: "8px", marginBottom: "20px" }}>
-        <h3>Category Spending Chart</h3>
-        <p>Food: ₹{foodTotal}</p>
-        <div style={{ background: "#e2e8f0", height: "12px", marginBottom: "10px" }}><div style={{ width: ${(foodTotal / maxVal) * 100}%, background: "#0284c7", height: "100%" }} /></div>
-        <p>Travel: ₹{travelTotal}</p>
-        <div style={{ background: "#e2e8f0", height: "12px", marginBottom: "10px" }}><div style={{ width: ${(travelTotal / maxVal) * 100}%, background: "#16a34a", height: "100%" }} /></div>
-        <p>Bills: ₹{billsTotal}</p>
-        <div style={{ background: "#e2e8f0", height: "12px", marginBottom: "10px" }}><div style={{ width: ${(billsTotal / maxVal) * 100}%, background: "#eab308", height: "100%" }} /></div>
-        <p>Others: ₹{otherTotal}</p>
-        <div style={{ background: "#e2e8f0", height: "12px" }}><div style={{ widt
+        <h3>Category-Wise Spending Breakdown</h3>
+        <p>Food: Rs. {foodTotal}</p>
+        <progress value={foodTotal} max={total || 100} style={{ width: "100%", height: "20px" }} />
+        <p>Travel: Rs. {travelTotal}</p>
+        <progress value={travelTotal} max={total || 100} style={{ width: "100%", height: "20px" }} />
+        <p>Bills: Rs. {billsTotal}</p>
+        <progress value={billsTotal} max={total || 100} style={{ width: "100%", height: "20px" }} />
+        <p>Others: Rs. {otherTotal}</p>
+        <progress value={otherTotal} max={total || 100} style={{ width: "100%", height: "20px" }} />
+      </div>
+
+      <div style={{ marginBottom: "10px" }}>
+        <label>Filter by Category: </label>
+        <select value={filter} onChange={(e) => setFilter(e.target.value)} style={{ padding: "6px" }}>
+          <option value="All">All</option>
+          <option value="Food">Food</option>
+          <option val
