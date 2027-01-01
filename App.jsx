@@ -64,19 +64,17 @@ export default function App() {
     <div style={{ maxWidth: "850px", margin: "20px auto", padding: "20px", fontFamily: "sans-serif" }}>
       <h1 style={{ textAlign: "center", color: "#1e293b" }}>Smart Expense Tracker</h1>
 
-      {/* Summary Cards */}
       <div style={{ display: "flex", gap: "15px", flexWrap: "wrap", marginBottom: "20px" }}>
         <div style={{ flex: 1, minWidth: "200px", background: "#0f172a", color: "#fff", padding: "15px", borderRadius: "8px" }}>
-          <div style={{ fontSize: "14px", opacity: 0.8 }}>Total Overall Spending</div>
+          <div style={{ fontSize: "14px" }}>Total Overall Spending</div>
           <div style={{ fontSize: "26px", fontWeight: "bold", marginTop: "5px" }}>₹{grandTotal.toFixed(2)}</div>
         </div>
         <div style={{ flex: 1, minWidth: "200px", background: "#0284c7", color: "#fff", padding: "15px", borderRadius: "8px" }}>
-          <div style={{ fontSize: "14px", opacity: 0.9 }}>Filtered Total ({filterCategory})</div>
+          <div style={{ fontSize: "14px" }}>Filtered Total ({filterCategory})</div>
           <div style={{ fontSize: "26px", fontWeight: "bold", marginTop: "5px" }}>₹{totalSpent.toFixed(2)}</div>
         </div>
       </div>
 
-      {/* Add Expense Form */}
       <form onSubmit={handleAddExpense} style={{ background: "#f8fafc", padding: "20px", borderRadius: "8px", border: "1px solid #e2e8f0", marginBottom: "25px" }}>
         <h3 style={{ marginTop: 0 }}>Add New Expense</h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
@@ -88,7 +86,7 @@ export default function App() {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
-              style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #cbd5e1", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #cbd5e1" }}
             />
           </div>
 
@@ -97,5 +95,9 @@ export default function App() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #cbd5e1", boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #cbd5e1" }}
             >
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
