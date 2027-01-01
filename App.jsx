@@ -80,4 +80,36 @@ export default function App() {
         <select value={filter} onChange={(e) => setFilter(e.target.value)} style={{ padding: "6px" }}>
           <option value="All">All</option>
           <option value="Food">Food</option>
-          <option val
+         <option value="Travel">Travel</option>
+          <option value="Bills">Bills</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse" }} border="1" cellPadding="8">
+        <thead>
+          <tr style={{ background: "#0284c7", color: "white" }}>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Note</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((item) => (
+            <tr key={item.id}>
+              <td>Rs. {item.amount}</td>
+              <td>{item.category}</td>
+              <td>{item.date}</td>
+              <td>{item.note}</td>
+              <td>
+                <button onClick={() => deleteExpense(item.id)} style={{ background: "#dc2626", color: "white", border: "none", padding: "4px 8px" }}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
