@@ -1,103 +1,76 @@
 import React, { useState, useEffect } from "react";
 
-const CATEGORIES = ["Food", "Travel", "Bills", "Shopping", "Others"];
-
 export default function App() {
   const [expenses, setExpenses] = useState(() => {
-    try {
-      const saved = localStorage.getItem("smart_expenses");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+    const saved = localStorage.getItem("smart_expenses");
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Food");
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState("2027-01-01");
   const [note, setNote] = useState("");
-  const [filterCategory, setFilterCategory] = useState("All");
+  const [filter, setFilter] = useState("All");
 
   useEffect(() => {
     localStorage.setItem("smart_expenses", JSON.stringify(expenses));
   }, [expenses]);
 
-  const handleAddExpense = (e) => {
+  const addExpense = (e) => {
     e.preventDefault();
-    if (!amount || Number(amount) <= 0 || !date) return;
-
-    const newExpense = {
+    if (!amount || Number(amount) <= 0) return;
+    const item = {
       id: Date.now(),
-      amount: parseFloat(amount),
+      amount: Number(amount),
       category,
       date,
-      note: note.trim() || "-",
+      note: note || "-"
     };
-
-    setExpenses([newExpense, ...expenses]);
+    setExpenses([item, ...expenses]);
     setAmount("");
     setNote("");
   };
 
-  const handleDelete = (id) => {
-    setExpenses(expenses.filter((item) => item.id !== id));
+  const deleteExpense = (id) => {
+    setExpenses(expenses.filter((x) => x.id !== id));
   };
 
-  const filteredExpenses =
-    filterCategory === "All"
-      ? expenses
-      : expenses.filter((item) => item.category === filterCategory);
-
-  const totalSpent = filteredExpenses.reduce((sum, item) => sum + item.amount, 0);
-  const grandTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
-
-  const categoryTotals = CATEGORIES.map((cat) => {
-    const total = expenses
-      .filter((item) => item.category === cat)
-      .reduce((sum, item) => sum + item.amount, 0);
-    return { category: cat, total };
-  });
-
-  const maxCategoryAmount = Math.max(...categoryTotals.map((c) => c.total), 1);
+  const list = filter === "All" ? expenses : expenses.filter((x) => x.category === filter);
+  const total = list.reduce((a, b) => a + b.amount, 0);
+  const foodTotal = expenses.filter((x) => x.category === "Food").reduce((a, b) => a + b.amount, 0);
+  const travelTotal = expenses.filter((x) => x.category === "Travel").reduce((a, b) => a + b.amount, 0);
+  const billsTotal = expenses.filter((x) => x.category === "Bills").reduce((a, b) => a + b.amount, 0);
+  const otherTotal = expenses.filter((x) => x.category === "Others").reduce((a, b) => a + b.amount, 0);
+  const maxVal = Math.max(foodTotal, travelTotal, billsTotal, otherTotal, 1);
 
   return (
-    <div style={{ maxWidth: "850px", margin: "20px auto", padding: "20px", fontFamily: "sans-serif" }}>
-      <h1 style={{ textAlign: "center", color: "#1e293b" }}>Smart Expense Tracker</h1>
+    <div style={{ maxWidth: "800px", margin: "20px auto", padding: "20px", fontFamily: "Arial" }}>
+      <h1 style={{ textAlign: "center" }}>Smart Expense Tracker</h1>
 
-      <div style={{ display: "flex", gap: "15px", flexWrap: "wrap", marginBottom: "20px" }}>
-        <div style={{ flex: 1, minWidth: "200px", background: "#0f172a", color: "#fff", padding: "15px", borderRadius: "8px" }}>
-          <div style={{ fontSize: "14px" }}>Total Overall Spending</div>
-          <div style={{ fontSize: "26px", fontWeight: "bold", marginTop: "5px" }}>₹{grandTotal.toFixed(2)}</div>
-        </div>
-        <div style={{ flex: 1, minWidth: "200px", background: "#0284c7", color: "#fff", padding: "15px", borderRadius: "8px" }}>
-          <div style={{ fontSize: "14px" }}>Filtered Total ({filterCategory})</div>
-          <div style={{ fontSize: "26px", fontWeight: "bold", marginTop: "5px" }}>₹{totalSpent.toFixed(2)}</div>
-        </div>
+      <div style={{ background: "#0284c7", color: "#fff", padding: "15px", borderRadius: "8px", marginBottom: "20px", textAlign: "center" }}>
+        <h2>Total Spending ({filter}): ₹{total}</h2>
       </div>
 
-      <form onSubmit={handleAddExpense} style={{ background: "#f8fafc", padding: "20px", borderRadius: "8px", border: "1px solid #e2e8f0", marginBottom: "25px" }}>
-        <h3 style={{ marginTop: 0 }}>Add New Expense</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
-          <div>
-            <label style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}>Amount (₹)</label>
-            <input
-              type="number"
-              placeholder="Enter amount"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-              style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #cbd5e1" }}
-            />
-          </div>
+      <form onSubmit={addExpense} style={{ background: "#f1f5f9", padding: "15px", borderRadius: "8px", marginBottom: "20px" }}>
+        <input type="number" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} required style={{ padding: "8px", marginRight: "10px" }} />
+        <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ padding: "8px", marginRight: "10px" }}>
+          <option value="Food">Food</option>
+          <option value="Travel">Travel</option>
+          <option value="Bills">Bills</option>
+          <option value="Others">Others</option>
+        </select>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required style={{ padding: "8px", marginRight: "10px" }} />
+        <input type="text" placeholder="Note" value={note} onChange={(e) => setNote(e.target.value)} style={{ padding: "8px", marginRight: "10px" }} />
+        <button type="submit" style={{ padding: "8px 16px", background: "#16a34a", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}>Add</button>
+      </form>
 
-          <div>
-            <label style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}>Category</label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              style={{ width: "100%", padding: "8px", borderRadius: "5px", border: "1px solid #cbd5e1" }}
-            >
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
+      <div style={{ border: "1px solid #cbd5e1", padding: "15px", borderRadius: "8px", marginBottom: "20px" }}>
+        <h3>Category Spending Chart</h3>
+        <p>Food: ₹{foodTotal}</p>
+        <div style={{ background: "#e2e8f0", height: "12px", marginBottom: "10px" }}><div style={{ width: ${(foodTotal / maxVal) * 100}%, background: "#0284c7", height: "100%" }} /></div>
+        <p>Travel: ₹{travelTotal}</p>
+        <div style={{ background: "#e2e8f0", height: "12px", marginBottom: "10px" }}><div style={{ width: ${(travelTotal / maxVal) * 100}%, background: "#16a34a", height: "100%" }} /></div>
+        <p>Bills: ₹{billsTotal}</p>
+        <div style={{ background: "#e2e8f0", height: "12px", marginBottom: "10px" }}><div style={{ width: ${(billsTotal / maxVal) * 100}%, background: "#eab308", height: "100%" }} /></div>
+        <p>Others: ₹{otherTotal}</p>
+        <div style={{ background: "#e2e8f0", height: "12px" }}><div style={{ widt
